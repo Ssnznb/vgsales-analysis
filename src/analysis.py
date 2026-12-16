@@ -1,4 +1,5 @@
 from pathlib import Path
+import numpy as np
 from load_data import load_games
 
 
@@ -43,6 +44,28 @@ def mean_jp_share(games):
     return sum(shares) / len(shares) if shares else 0.0
 
 
+def run_numpy_analysis(games):
+    """Выполняет расчёты с массивами NumPy по столбцам продаж."""
+    values = np.array([game["global_sales"] for game in games], dtype=float)
+    above_average = values[values > values.mean()]
+    table = np.array(
+        [[game["na_sales"], game["global_sales"]] for game in games],
+        dtype=float,
+    )
+
+    numpy_lines = [
+        "",
+        "--- NumPy ---",
+        f"values.shape: {values.shape}",
+        f"values.mean(): {values.mean():.4f}, values.max(): {values.max():.2f}",
+        f"Количество значений выше среднего: {len(above_average)}",
+        f"table.shape: {table.shape}",
+        "table[:3, :2]:",
+        str(table[:3, :2]),
+    ]
+    return "\n".join(numpy_lines)
+
+
 def format_report(games):
     """Формирует итоговый текст отчёта по всем пунктам задания."""
     row_count = len(games)
@@ -60,6 +83,7 @@ def format_report(games):
 
     action_sales, sports_sales = compare_two_groups(games, "genre", "Action", "Sports")
     jp_share_avg = mean_jp_share(games)
+    numpy_block = run_numpy_analysis(games)
 
     lines = [
         f"Строк в файле: {row_count}",
@@ -71,6 +95,7 @@ def format_report(games):
         *year_lines,
         f"Сравнение жанров Action и Sports: Action = {action_sales:.2f} млн, Sports = {sports_sales:.2f} млн",
         f"Средняя доля Японии в мировых продажах (JP_Sales / Global_Sales): {jp_share_avg:.4f} ({jp_share_avg * 100:.2f}%)",
+        numpy_block,
     ]
     return "\n".join(lines)
 
